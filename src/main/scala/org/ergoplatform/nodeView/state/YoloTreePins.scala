@@ -147,11 +147,17 @@ object YoloTreePins {
     "0502", "0408", "0406"),
     0, Seq())
 
-  /** treasury_accumulation.es and lp_accumulation.es (one contract, shared by the treasury and LP roles). */
-  val Accumulation: TreePin = TreePin("accumulation", 0x10, "6635d9a61c445dc3acdad0bbe99c7831572de84c6c45956d80015333ce55fa54", IndexedSeq(
+  /** treasury_accumulation.es and lp_accumulation.es v2.3 (one contract, shared by the treasury and LP roles). */
+  val Accumulation: TreePin = TreePin("accumulation", 0x10, "cb9949347f22f95c0f407d5de041988a7bdfd6b9d8b5ec15da34d7a271fdf385", IndexedSeq(
     "0400", "0400", "0400", "",
-    "0502", "0400", "0500", "0400",
-    "0400", "0480bb02", "0414", "0500"),
+    "0502", "0400", "0500", "0580e1eb17",
+    "0402", "0402", "05c0843d", "0500",
+    "0500",
+    "0e691005040004000e36100204a00b08cd0279be667ef9dcbbac55a06295ce870b07029bfcdb2dce28d959f2815b16f81798" +
+      "ea02d192a39a8cc7a701730073011001020402d19683030193a38cc7b2a57300000193c2b2a57301007473027303830108cd" +
+      "eeac93b1a57304",
+    "0400", "0400",
+    "0480bb02", "0414", "0100", "0500"),
     3, Seq())
 
   /** treasury_governance.es (the treasury fund); signer keys at 11, 12, 13. */

@@ -76,9 +76,9 @@ class YoloGenesisSpec extends ErgoCorePropertyTest with TestFileUtils {
   private def token(id: Array[Byte], amount: Long = 1L): (ErgoBox.TokenId, Long) =
     (Digest32Coll @@ Colls.fromArray(id)) -> amount
 
-  // blake2b256 of the devnet accumulation trees, from the tree compiler output
-  private val TreasuryAccumulationHash = "65f06d8d0986c6655ba90e137d597bedf7cdbaf31e5d9020c140dcdab0161763"
-  private val LpAccumulationHash = "90482c952d0eb7c083da506892c5921429618c64f41b31a3e0c83dddfa655582"
+  // blake2b256 of the devnet accumulation trees (v2.3), from the tree compiler output
+  private val TreasuryAccumulationHash = "2ca59b51118bef6f500be22d97b76e09286ac0a5ba21cfedd1a45d4ae2aaf196"
+  private val LpAccumulationHash = "125e231df2b9eadc6219ac6e288c2d847fd223292c9a6257503fc1ff314eac07"
 
   property("the devnet config passes the launch check") {
     YoloGenesis.launchError(devnet.chainSettings) shouldBe None
@@ -303,6 +303,11 @@ class YoloGenesisSpec extends ErgoCorePropertyTest with TestFileUtils {
     // an accumulation tree with another id at the id index: the id is checked by value
     refused(x => x.copy(lpAccumulationTreeHex = withConstant(x.lpAccumulationTreeHex, 3,
       sigma.ast.ByteArrayConstant(Array.fill(32)(7: Byte)))), "lpAccumulationTreeHex")
+    // the v2.3 merge fee per box (constant 10, Long 0.0005 YOLO) raised to 5 YOLO: refused
+    YoloTreePins.Accumulation.constants(10) shouldBe "05c0843d"
+    val mergeFee = withConstant(e.treasuryAccumulationTreeHex, 10, sigma.ast.LongConstant(5000000000L))
+    refused(_.copy(treasuryAccumulationTreeHex = mergeFee),
+      "treasuryAccumulationTreeHex is not the pinned accumulation contract", "constant 10 is", "expected 05c0843d")
 
     // other valid, distinct keys are accepted: the keys are the fund trees' free parameters
     val otherKeys = Seq(11, 12, 13).zip(Seq(101, 102, 103)).foldLeft(e.treasuryFundTreeHex) {
@@ -566,6 +571,11 @@ class YoloGenesisSpec extends ErgoCorePropertyTest with TestFileUtils {
     computed should not be "650a702c5d1d56d38063c64de26b568c63cb99eb8b337d0058decfb7162814df03"
     YoloGenesis.launchError(devnet.chainSettings.copy(
       genesisStateDigestHex = "650a702c5d1d56d38063c64de26b568c63cb99eb8b337d0058decfb7162814df03")).get should
+      include(s"""computed: genesisStateDigestHex = "$computed"""")
+    // the digest of the v2.2 devnet genesis (the accumulation trees before the v2.3 merge fee): refused
+    computed should not be "af84c282faa9a465f9a44224d5100380456a041d46aed6c4681af414cbc64efa03"
+    YoloGenesis.launchError(devnet.chainSettings.copy(
+      genesisStateDigestHex = "af84c282faa9a465f9a44224d5100380456a041d46aed6c4681af414cbc64efa03")).get should
       include(s"""computed: genesisStateDigestHex = "$computed"""")
     // a changed genesis box (another genesis value) with the devnet digest: refused
     refused(_.copy(genesisValue = 177291450000000000L), "is not the digest of the YOLO genesis boxes")
